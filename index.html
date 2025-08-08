@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABU CTF - Cookie Challenge</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #00ff00;
+      font-family: monospace;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #00ff00;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      background-color: #000;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      font-family: monospace;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #000;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      font-family: monospace;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #00ff00;
+      color: #000;
+    }
+
+    #message {
+      margin-top: 20px;
+      background-color: #000;
+      padding: 10px;
+      border: 1px solid #00ff00;
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <h1>Welcome to ABU CTF</h1>
+    <p>Koramiz ushbu web saytimizdan siz flagni topa olarmikansiz ).</p>
+    <p>Man hozir pecheni hohleyman ). Sizchi ?</p>
+
+    <input type="text" name="key" id="keyInput" placeholder="...">
+    <button onclick="checkKey()">Submit</button>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    document.cookie = "key=VHJ5IEhhcmRlciAh; path=/;";
+
+    function checkKey() {
+      const input = document.getElementById("keyInput").value.trim().toLowerCase();
+      const message = document.getElementById("message");
+
+      if (input === "flag") {
+        document.cookie = "key=L25leHRzZWN0aW9uMTg3OQ==; path=/;";
+        message.textContent = "✅ Panelga kirish yoli topildi";
+      } else {
+        message.textContent = "❌ Xato kalit! Yana urinib ko‘ring.";
+      }
+    }
+  </script>
+</body>
+
+</html>

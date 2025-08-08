@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Terminal Emulator - ABU CTF</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #00ff00;
+      font-family: monospace;
+      margin: 0;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    #terminal {
+      background: black;
+      width: 700px;
+      height: 400px;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      padding: 10px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    #input-line {
+      display: flex;
+      margin-top: 10px;
+      width: 700px;
+      font-size: 16px;
+    }
+
+    #prompt {
+      padding-right: 10px;
+    }
+
+    #command-input {
+      background: black;
+      border: none;
+      outline: none;
+      color: #0f0;
+      font-family: monospace;
+      flex-grow: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="terminal"></div>
+
+  <div id="input-line">
+    <span id="prompt">$</span>
+    <input type="text" id="command-input" autocomplete="off" autofocus spellcheck="false" />
+  </div>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const input = document.getElementById('command-input');
+    const fs = {
+      "/": ["home", "var", "etc", "root"],
+      "/home": ["user.txt", "hint.txt"],
+      "/var": [],
+      "/etc": ["config.txt"],
+      "/root": ["pass.txt"]
+    };
+
+    const files = {
+      "/home/user.txt": "ZFc1cGNYVmxNVEl4TWc9PQ==",
+      "/home/hint.txt": "Shifrlangan malumotni deshifr qilib yana deshifr qilish kerak )",
+      "/etc/config.txt": "config = true",
+      "/root/pass.txt": "FLAG: /final.html"
+    };
+
+    let currentPath = "/";
+    let isRoot = false;
+    const ps = "unique1212";
+
+    function normalizePath(path) {
+      const parts = path.split("/").filter(p => p.length > 0);
+      const stack = [];
+      for (const part of parts) {
+        if (part === "..") {
+          if (stack.length > 0) stack.pop();
+        } else if (part !== ".") {
+          stack.push(part);
+        }
+      }
+      return "/" + stack.join("/");
+    }
+
+    function printOutput(text) {
+      terminal.textContent += text + "\n";
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function runCommand(command) {
+      let response = "";
+
+      if (command === "ls") {
+        response = (fs[currentPath] || []).join("\n") || "Hech narsa topilmadi.";
+      } else if (command.startsWith("cd ")) {
+        const dir = command.slice(3).trim();
+        let newPath;
+
+        if (dir === "..") {
+          newPath = currentPath.split("/").slice(0, -1).join("/") || "/";
+        } else {
+          newPath = dir.startsWith("/") ? dir : (currentPath === "/" ? "/" + dir : currentPath + "/" + dir);
+        }
+
+        newPath = normalizePath(newPath);
+
+        if (fs[newPath]) {
+          if (newPath.startsWith("/root") && !isRoot) {
+            response = "Ruxsat yo‘q! Root foydalanuvchisi sifatida tizimga kiring.";
+          } else {
+            currentPath = newPath;
+            response = "Joriy katalog: " + currentPath;
+          }
+        } else {
+          response = "Bunday papka mavjud emas.";
+        }
+      } else if (command.startsWith("cat ")) {
+        const file = command.slice(4).trim();
+        let fullPath = file.startsWith("/") ? file : (currentPath === "/" ? "/" + file : currentPath + "/" + file);
+        fullPath = normalizePath(fullPath);
+
+        if (fullPath.startsWith("/root") && !isRoot) {
+          response = "Root hujjatlarni ko‘rish uchun ruxsat yo‘q.";
+        } else if (files[fullPath]) {
+          response = files[fullPath];
+        } else {
+          response = "Bunday fayl topilmadi.";
+        }
+      } else if (command.startsWith("sudo su ")) {
+        const enteredPassword = command.slice(8).trim();
+        if (enteredPassword === ps) {
+          isRoot = true;
+          response = "Siz endi root foydalanuvchisiz.";
+        } else {
+          response = "Noto‘g‘ri parol!";
+        }
+      } else if (command === "help") {
+        response = `Mavjud komandalar:
+
+ls              - Joriy katalogdagi fayl va papkalarni ko‘rsatadi
+cd <papka>      - Papkaga kiradi (cd home) yoki cd .. bilan orqaga chiqadi
+cat <fayl>      - Fayl ichidagi ma'lumotni ko‘rsatadi
+sudo su <parol> - Root huquqini olishga urinadi (masalan: sudo su 1234)
+help            - Komandalar ro'yxatini ko‘rsatadi`;
+      } else if (command.trim() === "") {
+        response = "";
+      } else {
+        response = "Bunday komanda mavjud emas.";
+      }
+
+      if (response) printOutput(response);
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const cmd = input.value.trim();
+        printOutput(`$ ${cmd}`);
+        runCommand(cmd);
+        input.value = "";
+      }
+    });
+
+    printOutput(`ABU CTF Terminal. help deb yozing`);
+    printOutput(`Joriy katalog: ${currentPath}`);
+  </script>
+</body>
+
+</html>

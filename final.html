@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Congratulations! ABU CTF Flag</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rubik+Distressed&display=swap');
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #fff;
+      font-family: 'Rubik Distressed', cursive, monospace;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 3rem 4rem;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 40px 10px rgba(255, 255, 255, 0.2);
+      animation: fadeInScale 0.8s ease forwards;
+    }
+
+    @keyframes fadeInScale {
+      0% {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+    }
+
+    .flag {
+      font-size: 2rem;
+      color: #00ff00;
+      background: rgba(0, 255, 0, 0.1);
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      user-select: text;
+      text-shadow:
+        0 0 5px #00ff00,
+        0 0 10px #00ff00,
+        0 0 20px #00ff00;
+      animation: pulse 2s infinite;
+      margin-bottom: 2rem;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        text-shadow:
+          0 0 5px #00ff00,
+          0 0 10px #00ff00,
+          0 0 20px #00ff00;
+        color: #00ff00;
+      }
+
+      50% {
+        text-shadow:
+          0 0 15px #00ff00,
+          0 0 30px #00ff00,
+          0 0 40px #00ff00;
+        color: #aaffaa;
+      }
+    }
+
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 9999;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #00ff00;
+      opacity: 0.8;
+      transform-origin: center;
+      animation: confetti-fall linear forwards;
+      border-radius: 2px;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(600px) rotate(360deg);
+      }
+    }
+
+    p {
+      font-size: 1.2rem;
+      color: #aaffaa;
+      text-shadow: 0 0 5px #00ff00;
+      margin-top: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>🎉 Tabriklaymiz! 🎉</h1>
+    <div class="flag">ABU{d1r3ct0ry_tr4v3rs4l_m4st3r}</div>
+    <p>Siz ABU CTFni muvaffaqiyatli yakunladingiz!</p>
+  </div>
+
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <script>
+    const confettiContainer = document.getElementById('confetti-container');
+    const colors = ['#00ff00', '#66ff66', '#33cc33', '#99ff99'];
+
+    function createConfettiPiece() {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti');
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.left = Math.random() * window.innerWidth + 'px';
+      confetti.style.top = -10 + 'px';
+      confetti.style.width = 5 + Math.random() * 7 + 'px';
+      confetti.style.height = 5 + Math.random() * 7 + 'px';
+      confetti.style.animationDuration = 3 + Math.random() * 3 + 's';
+      confetti.style.animationDelay = Math.random() * 3 + 's';
+      confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+      confettiContainer.appendChild(confetti);
+      confetti.addEventListener('animationend', () => {
+        confetti.remove();
+      });
+    }
+    setInterval(() => {
+      for (let i = 0; i < 5; i++) {
+        createConfettiPiece();
+      }
+    }, 300);
+  </script>
+
+</body>
+
+</html>
